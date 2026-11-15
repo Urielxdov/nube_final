@@ -1,0 +1,13 @@
+alembic
+bcrypt
+boto3
+email-validator
+faker
+fastapi
+pillow
+psycopg[binary]
+pydantic-settings
+pyjwt
+sqlalchemy
+tzdata
+uvicorn
