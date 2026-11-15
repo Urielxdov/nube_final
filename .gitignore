@@ -1,0 +1,21 @@
+/.env
+/.local/
+/.venv/
+/.npm-cache/
+/.docker-local/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+infra/.terraform/
+infra/*.tfstate*
+infra/*.tfplan
+infra/*.tfvars
+infra/*.zip
+infra/*.local.tf
+*.dump
+.DS_Store
+/TecnoSoluciones_Proyecto_Academico_Corregido (1)/
