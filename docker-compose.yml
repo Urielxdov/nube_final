@@ -1,0 +1,113 @@
+name: tecnosoluciones
+x-api: &api
+  image: tecnosoluciones-api:local
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  environment: &api-env
+    APP_ENV: local
+    DATABASE_URL: postgresql+psycopg://tecno:${POSTGRES_PASSWORD:?Ejecuta scripts/setup.ps1}@db:5432/tecno
+    JWT_SECRET: ${JWT_SECRET:?Ejecuta scripts/setup.ps1}
+    WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+    S3_BUCKET: tecno-imagenes-local
+    S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Ejecuta scripts/setup.ps1}
+    S3_SECRET_KEY: ${S3_SECRET_KEY:?Ejecuta scripts/setup.ps1}
+    S3_ENDPOINT: http://minio:9000
+    S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: tecno
+      POSTGRES_DB: tecno
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ejecuta scripts/setup.ps1}
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U tecno -d tecno"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - db_data:/var/lib/postgresql/data
+  minio:
+    image: tecnosoluciones-minio:2025-10-15
+    build: ./storage
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?Ejecuta scripts/setup.ps1}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?Ejecuta scripts/setup.ps1}
+      MINIO_API_CORS_ALLOW_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://localhost:9000/minio/health/live]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
+    volumes:
+      - object_data:/data
+  init:
+    <<: *api
+    environment:
+      <<: *api-env
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Ejecuta scripts/setup.ps1}
+      DEMO_PRODUCT_IMAGE: /app/demo/tecnologia.png
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    command: ["sh", "-ec", "alembic upgrade head && python -m app.init_storage && python -m app.seed"]
+  api:
+    <<: *api
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  web:
+    build:
+      context: frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:8080/api/health]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  tests:
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: test
+    environment:
+      <<: *api-env
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://tecno:${POSTGRES_PASSWORD:?Ejecuta scripts/setup.ps1}@db-test:5432/tecno_test
+      TEST_DATABASE_URL: postgresql+psycopg://tecno:${POSTGRES_PASSWORD:?Ejecuta scripts/setup.ps1}@db-test:5432/tecno_test
+    depends_on:
+      db-test:
+        condition: service_healthy
+  db-test:
+    profiles: [test]
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: tecno
+      POSTGRES_DB: tecno_test
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ejecuta scripts/setup.ps1}
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U tecno -d tecno_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    tmpfs:
+      - /var/lib/postgresql/data
+volumes:
+  db_data:
+  object_data:
