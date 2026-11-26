@@ -1,0 +1,10 @@
+profile                     = "prod"
+region                      = "mx-central-1"
+azs                         = ["mx-central-1a", "mx-central-1b"]
+suffix                      = "equipo-unico-prod"
+enable_platform             = false
+enable_autoscaling          = true
+create_iam                  = true
+# origin_hostname          = "origen.example.com"
+# origin_certificate_arn   = "arn:aws:acm:mx-central-1:<cuenta>:certificate/<id>"
+# jwt_secret_arn            = "arn:aws:secretsmanager:mx-central-1:<cuenta>:secret:<nombre>"

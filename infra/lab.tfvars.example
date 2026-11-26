@@ -1,0 +1,9 @@
+profile            = "lab"
+region             = "us-east-1"
+azs                = ["us-east-1a", "us-east-1b"]
+suffix             = "equipo-unico-2026"
+enable_platform    = false
+create_iam         = false
+# existing_task_role_arn = "arn:aws:iam::<cuenta>:role/LabRole"
+# jwt_secret_arn         = "arn:aws:secretsmanager:us-east-1:<cuenta>:secret:<nombre>"
+# image_sha              = "<sha-git-de-40-caracteres-ya-publicado>"
