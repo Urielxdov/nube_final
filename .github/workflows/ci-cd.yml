@@ -1,0 +1,154 @@
+name: Pruebas y despliegue TecnoSoluciones
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Publicar en el ambiente protegido AWS
+        type: boolean
+        default: false
+      verify_failure_gate:
+        description: Provocar un fallo de prueba controlado para PR-12
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.14.3'
+          terraform_wrapper: false
+      - name: Fallo controlado PR-12
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_failure_gate }}
+        run: |
+          python -c 'raise SystemExit("PR-12: prueba roja deliberada")'
+      - name: Frontend reproducible
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+          npm audit --audit-level=high
+      - name: Backend y Lambda
+        run: |
+          python -m pip install -r backend/requirements-dev.txt
+          ruff check --config backend/pyproject.toml backend lambda loadtest scripts
+          ruff format --config backend/pyproject.toml --check backend lambda loadtest scripts
+          python -m pip install pip-audit==2.10.0
+          pip-audit -r backend/requirements.txt --require-hashes --disable-pip
+          pip-audit -r lambda/miniaturas/requirements.txt --require-hashes --disable-pip
+          python scripts/package_lambda.py
+      - name: Terraform estático
+        run: |
+          terraform -chdir=infra fmt -check -recursive
+          terraform -chdir=infra init -backend=false -input=false
+          terraform -chdir=infra validate
+          terraform -chdir=infra test
+      - name: Docker Compose y PostgreSQL 16
+        run: |
+          bash scripts/setup.sh
+          docker compose run --build --rm tests
+          python scripts/smoke.py
+      - name: Flujos de navegador
+        run: |
+          export DEMO_PASSWORD=$(sed -n 's/^DEMO_PASSWORD=//p' .env)
+          cd frontend
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Escaneo Trivy de backend
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: tecnosoluciones-api:local
+          severity: HIGH,CRITICAL
+          vuln-type: os,library
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Escaneo Trivy de frontend
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: tecnosoluciones-web
+          severity: HIGH,CRITICAL
+          vuln-type: os,library
+          ignore-unfixed: true
+          exit-code: '1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+      - name: Cierre de contenedores
+        if: always()
+        run: if [ -f .env ]; then docker compose --profile test down; fi
+      - name: Estado del despliegue
+        if: always()
+        env:
+          DEPLOY_REQUESTED: ${{ inputs.deploy }}
+          DEPLOY_ENABLED: ${{ vars.AWS_DEPLOY_ENABLED }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" != workflow_dispatch ] || [ "${GITHUB_REF}" != refs/heads/main ] ||              [ "${DEPLOY_REQUESTED}" != true ] || [ "${DEPLOY_ENABLED}" != true ]; then
+            echo "Despliegue omitido. CI se ejecuta sin credenciales AWS." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy:
+    needs: test
+    if: ${{ success() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy && vars.AWS_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    environment: aws-deploy
+    concurrency:
+      group: tecno-aws-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
+      ECS_SERVICE: ${{ vars.ECS_SERVICE }}
+      PRIVATE_SUBNETS: ${{ vars.PRIVATE_SUBNETS }}
+      APP_SECURITY_GROUP: ${{ vars.APP_SECURITY_GROUP }}
+      MIGRATION_DB_SECRET_ARN: ${{ vars.MIGRATION_DB_SECRET_ARN }}
+      WEB_BUCKET: ${{ vars.WEB_BUCKET }}
+      CLOUDFRONT_ID: ${{ vars.CLOUDFRONT_ID }}
+      BASE_URL: ${{ vars.BASE_URL }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+      - name: Producción con OIDC
+        if: vars.AWS_AUTH_MODE == 'oidc'
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+      - name: Laboratorio con credenciales temporales
+        if: vars.AWS_AUTH_MODE == 'lab'
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          aws-access-key-id: ${{ secrets.LAB_ACCESS_KEY }}
+          aws-secret-access-key: ${{ secrets.LAB_SECRET_KEY }}
+          aws-session-token: ${{ secrets.LAB_SESSION_TOKEN }}
+      - name: Publicar imagen por SHA y desplegar
+        run: bash scripts/deploy_aws.sh
