@@ -1,0 +1,20 @@
+# Decisiones de implementación
+
+Se contrastaron los dos manuales de Servicios en la Nube con el expediente corregido, la arquitectura, el informe de seguridad, el manual de administración, el modelo ER y el registro de evidencias. Los insumos académicos se conservan como referencias del equipo.
+
+| Tema | Decisión y efecto |
+|---|---|
+| Afirmaciones del expediente | Los apartados que describen servicios desplegados o usan la palabra «implementado» son insumos. Los estados observados se registran en E01–E10 y en [estado final](estado_final.md). |
+| Modelo ER | Se conservan las siete entidades. La PK compuesta propuesta para el detalle consolida productos repetidos. Se agregaron contador y fecha de bloqueo en usuarios, clave y huella de idempotencia en pedidos, y versión de objeto en productos. Alembic mantiene su tabla técnica de revisiones. |
+| Entradas | Los ajustes son variaciones enteras con signo. Las altas crean stock cero en las sucursales existentes. Se conserva precio histórico y el SKU queda reservado tras la baja lógica. |
+| Pedidos | `Idempotency-Key` es opcional para clientes API y se envía desde el carrito. Admite 8 a 80 letras, números, guiones y guiones bajos. Su ámbito es el usuario. Misma sucursal y líneas consolidadas devuelven el pedido existente con 200. Una carga distinta con la misma clave devuelve 409. La clave se registra con el pedido confirmado. |
+| RBAC | El almacén consulta pedidos de su sucursal y solo ajusta su stock. Los permisos actuales se consultan en PostgreSQL en cada petición autenticada. El admin puede editar otros usuarios. Gerencia es de lectura. El catálogo y las existencias activas son consultables sin sesión. |
+| Registro y sesión | El registro asigna cliente y responde 202 con el mismo mensaje para un correo disponible o registrado. La verificación usa bcrypt con límite de 72 bytes y el usuario se bloquea por 15 minutos tras cinco fallos. Los JWT duran 30 minutos y se conservan en memoria. |
+| S3 | La carga es un POST prefirmado con una clave única y vigencia de cinco minutos. La confirmación se firma por usuario y producto y valida el contenido de una versión exacta del objeto. La miniatura WebP se identifica por clave y versión. Un original inválido permanece privado y su limpieza se gestiona con los procedimientos del ambiente. |
+| MinIO | La edición Community se compila con la etiqueta oficial fijada. En local, la API construye un evento S3 al confirmar y ejecuta el mismo procesador de Lambda contra MinIO real. En AWS, S3 dispara el proceso asíncrono. [Publicaciones oficiales de MinIO](https://github.com/minio/minio/releases). |
+| Tablero | Ventas diarias, sucursales y top de productos corresponden a los últimos 30 días, en fecha de Ciudad de México. Stock bajo es una foto actual. Se devuelve el total y hasta los primeros 100 registros ordenados por existencia. |
+| CDN y red | API sin caché, incluidos catálogo e inventario. Los assets con hash y las miniaturas versionadas permiten caché. En lab CloudFront llega al ALB por HTTP con lista de prefijos y cabecera de origen. Producción define HTTPS CloudFront→ALB con ACM. ALB→ECS usa HTTP privado en ambos perfiles. |
+| Base de datos AWS | RDS exige TLS y el cliente verifica CA y hostname. Para el laboratorio se admite el secreto administrado de RDS. Producción requiere un rol PostgreSQL separado para la API y un secreto de aplicación. Alembic usa credenciales de migración. |
+| IAM y despliegue | Los perfiles preparan LabRole reutilizable o roles separados, según permisos. El despliegue se activa manualmente tras pruebas y revisión del entorno protegido. La configuración de OIDC y los permisos de GitHub se verifican en la cuenta del equipo. |
+| Optimización AWS | Se configura un NAT con punto único de falla y endpoint gateway S3. Se posponen la redundancia NAT, el caché del catálogo, WAF y servicios opcionales hasta validar uso y costo. |
+| Datos | Solo se siembran datos ficticios. La generación toma hoy como referencia del calendario para que el tablero de 30 días tenga datos y usa Faker y números aleatorios con semilla fija. |
