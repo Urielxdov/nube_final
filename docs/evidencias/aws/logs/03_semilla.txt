@@ -1,0 +1,3 @@
+# 2026-11-29 11:41 Semilla de datos ficticios (tarea Fargate 953b6b5210744fd5bffcff1920691c3b)
+# código de salida: 0
+Datos demo generados.

@@ -31,7 +31,7 @@ resource "aws_db_instance" "main" {
   parameter_group_name        = aws_db_parameter_group.main[0].name
   db_subnet_group_name        = aws_db_subnet_group.main[0].name
   vpc_security_group_ids      = [aws_security_group.main["db"].id]
-  backup_retention_period     = local.prod ? 35 : 7
+  backup_retention_period     = coalesce(var.backup_retention_days, local.prod ? 35 : 7)
   copy_tags_to_snapshot       = true
   deletion_protection         = local.prod
   skip_final_snapshot         = false

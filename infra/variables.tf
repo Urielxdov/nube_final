@@ -150,3 +150,13 @@ variable "application_database_secret_arn" {
   type    = string
   default = null
 }
+
+variable "backup_retention_days" {
+  type        = number
+  default     = null
+  description = "Sobrescribe la retención de respaldos automáticos de RDS. Nulo conserva 7 días en lab y 35 en prod. Las cuentas con plan gratuito de AWS permiten como máximo 1."
+  validation {
+    condition     = var.backup_retention_days == null ? true : var.backup_retention_days >= 1 && var.backup_retention_days <= 35
+    error_message = "La retención debe estar entre 1 y 35 días."
+  }
+}

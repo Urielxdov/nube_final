@@ -21,4 +21,8 @@ Las pruebas independientes confirmaron bloqueo de cinco intentos, rechazos de ca
 
 El ensayo de carga de un minuto limita el impacto sobre el equipo de desarrollo. Empezó después de reanudar la API y conserva los percentiles de cola. La consola registró el cierre de la ejecución. El último muestreo periódico del CSV capturó 1 364 solicitudes. El escenario de 200 usuarios durante diez minutos, la disponibilidad y los tiempos de recuperación de AWS requieren ensayos separados.
 
+## Ejecución en AWS
+
+El mismo día se repitieron las pruebas contra el laboratorio desplegado en AWS. El detalle, los comandos y las capturas están en [Evidencias en AWS](../aws/README.md). Resumen: PR-01 a PR-03 y PR-05 a PR-11 verificados en AWS, PR-04 a escala reducida (50 usuarios, 120 s, 0 fallas, p95 del catálogo 130 ms) y PR-12 verificado en GitHub Actions: un fallo controlado detuvo el flujo y el despliegue quedó omitido. El laboratorio se destruyó al terminar.
+
 El caso de 25 000 usuarios está analizado en el [incidente simulado](../../incidente_simulado.md).

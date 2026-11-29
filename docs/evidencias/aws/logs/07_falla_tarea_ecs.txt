@@ -1,0 +1,57 @@
+# PR-05 2026-11-29 Detener una tarea ECS y observar continuidad y reemplazo
+# Antes: 2/2 (en ejecución/deseadas)
+# 12:06:49 aws ecs stop-task (tarea 15e6077357f44210a8ec871b24d2bbc0)
+DEACTIVATING
+12:06:53 +3s tareas 1/2, destinos sanos 2
+12:07:04 +14s tareas 1/2, destinos sanos 2
+12:07:14 +24s tareas 1/2, destinos sanos 2
+12:07:25 +35s tareas 1/2, destinos sanos 1
+12:07:36 +46s tareas 1/2, destinos sanos 1
+12:07:47 +57s tareas 1/2, destinos sanos 1
+12:07:57 +67s tareas 1/2, destinos sanos 2
+12:08:08 +78s tareas 2/2, destinos sanos 2
+# Sonda de /api/health vía CloudFront cada 2 s (hora, código HTTP):
+12:06:37 200
+12:06:39 200
+12:06:41 200
+12:06:43 200
+12:06:46 200
+12:06:48 200
+12:06:50 200
+12:06:53 200
+12:06:55 200
+12:06:57 200
+12:06:59 200
+12:07:02 200
+12:07:04 200
+12:07:06 200
+12:07:08 200
+12:07:11 200
+12:07:13 200
+12:07:15 200
+12:07:17 200
+12:07:20 200
+12:07:22 200
+12:07:24 200
+12:07:26 200
+12:07:29 200
+12:07:31 200
+12:07:33 200
+12:07:35 200
+12:07:38 200
+12:07:40 200
+12:07:42 200
+12:07:45 200
+12:07:47 200
+12:07:49 200
+12:07:51 200
+12:07:54 200
+12:07:56 200
+12:07:58 200
+12:08:00 200
+12:08:03 200
+12:08:05 200
+12:08:07 200
+12:08:09 200
+12:08:12 200
+# Resumen: 43 sondeos, 43 con 200, 0 distintos de 200

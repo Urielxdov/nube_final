@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ok 1 [edge] › tests\e2e\store.spec.ts:29:1 › consulta por producto y sucursal en móvil (2.3s)
+  ok 2 [edge] › tests\e2e\store.spec.ts:43:1 › registro, pedido e historial mediante la API (3.7s)
+  ok 3 [edge] › tests\e2e\store.spec.ts:71:1 › admin carga un original, obtiene miniatura y consulta tablero (6.3s)
+
+  3 passed (13.4s)

@@ -1,0 +1,9 @@
+# 2026-11-29 12:38 PR-12 gh workflow run ci-cd.yml --ref main -f verify_failure_gate=true -f deploy=false
+{"commit":"4e6e79be6ffff00e8ec97c58854c46a5147eecff","estado":"completed","evento":"workflow_dispatch","jobs":[{"job":"test","pasos":["success Set up job","success Run actions/checkout@v5","success Run actions/setup-node@v5","success Run actions/setup-python@v6","success Run hashicorp/setup-terraform@v3","failure Fallo controlado PR-12","skipped Frontend reproducible","skipped Backend y Lambda","skipped Terraform estático","skipped Docker Compose y PostgreSQL 16","skipped Flujos de navegador","skipped Escaneo Trivy de backend","skipped Escaneo Trivy de frontend","success Cierre de contenedores","success Estado del despliegue","success Post Run actions/checkout@v5","success Complete job"],"resultado":"failure"},{"job":"deploy","pasos":[],"resultado":"skipped"}],"rama":"main","resultado":"failure","url":"https://github.com/Urielxdov/nube_final/actions/runs/46296314830"}
+
+# Fragmento del log del paso fallido
+test	Fallo controlado PR-12	﻿2026-11-29T18:38:04.3233869Z ##[group]Run python -c 'raise SystemExit("PR-12: prueba roja deliberada")'
+test	Fallo controlado PR-12	2026-11-29T18:38:04.3234622Z ^[[36;1mpython -c 'raise SystemExit("PR-12: prueba roja deliberada")'^[[0m
+test	Fallo controlado PR-12	2026-11-29T18:38:04.8140062Z shell: /usr/bin/bash -e {0}
+test	Fallo controlado PR-12	2026-11-29T18:38:04.8140504Z env:
+test	Fallo controlado PR-12	2026-11-29T18:38:04.8141013Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
