@@ -1,0 +1,2 @@
+# 2026-11-29 11:40 Migración Alembic (tarea Fargate 68119292ce9b40f1bd083a7fd0c86ec5)
+# código de salida: 0

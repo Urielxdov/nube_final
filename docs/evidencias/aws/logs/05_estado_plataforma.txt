@@ -1,0 +1,80 @@
+# 2026-11-29 11:49 Estado de la plataforma
+## ECS servicio
+{
+    "estado": "ACTIVE",
+    "deseadas": 2,
+    "enEjecucion": 2,
+    "definicion": "arn:aws:ecs:us-east-1:843750514173:task-definition/tecno-api:1"
+}
+## ALB: salud de destinos
+[
+    {
+        "destino": "10.0.11.138",
+        "estado": "healthy"
+    },
+    {
+        "destino": "10.0.12.153",
+        "estado": "healthy"
+    }
+]
+## RDS
+{
+    "estado": "available",
+    "clase": "db.t3.micro",
+    "motor": "16.13",
+    "multiAZ": false,
+    "accesoPublico": false,
+    "cifrado": true,
+    "retencionRespaldoDias": 1
+}
+## S3: bloqueo de acceso público y versionado
+tecno-web-urielxdov-lab26
+{
+    "BlockPublicAcls": true,
+    "IgnorePublicAcls": true,
+    "BlockPublicPolicy": true,
+    "RestrictPublicBuckets": true
+}
+Enabled
+tecno-imagenes-urielxdov-lab26
+{
+    "BlockPublicAcls": true,
+    "IgnorePublicAcls": true,
+    "BlockPublicPolicy": true,
+    "RestrictPublicBuckets": true
+}
+Enabled
+tecno-respaldos-urielxdov-lab26
+{
+    "BlockPublicAcls": true,
+    "IgnorePublicAcls": true,
+    "BlockPublicPolicy": true,
+    "RestrictPublicBuckets": true
+}
+Enabled
+## Lambda
+{
+    "runtime": "python3.12",
+    "memoriaMB": 512,
+    "estado": "Active"
+}
+## SNS (la suscripción requiere confirmar el correo)
+PendingConfirmation
+## Alarmas
+-------------------------------------------
+|             DescribeAlarms              |
++-------------------------------+---------+
+|            alarma             | estado  |
++-------------------------------+---------+
+|  tecno-alb-5xx-porcentaje     |  OK     |
+|  tecno-alb_destinos_no_sanos  |  OK     |
+|  tecno-alb_latencia           |  OK     |
+|  tecno-cloudfront_5xx         |  OK     |
+|  tecno-ecs_cpu                |  OK     |
+|  tecno-ecs_memoria            |  OK     |
+|  tecno-lambda_errores         |  OK     |
+|  tecno-login_fallido          |  OK     |
+|  tecno-rds_conexiones         |  OK     |
+|  tecno-rds_cpu                |  OK     |
+|  tecno-rds_espacio            |  OK     |
++-------------------------------+---------+

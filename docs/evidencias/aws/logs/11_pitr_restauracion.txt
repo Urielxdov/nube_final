@@ -1,0 +1,35 @@
+# PR-11 2026-11-29 12:22 Restauración RDS a un punto en el tiempo (PITR) en instancia aislada
+# Comando: aws rds restore-db-instance-to-point-in-time --source-db-instance-identifier tecno-postgres --target-db-instance-identifier tecno-restore-pitr --use-latest-restorable-time --no-publicly-accessible (db.t3.micro, subred tecno-datos, SG tecno-db)
+# Evento RDS: Restored from DB instance tecno-postgres to 2026-11-29 18:03:37.0
+
+## Instancia restaurada
+host: tecno-restore-pitr
+{
+ "sucursales": 5,
+ "productos": 200,
+ "usuarios": 54,
+ "inventarios": 1000,
+ "pedidos": 100,
+ "lineas": 200,
+ "movimientos": 1149,
+ "pedidos_posteriores_al_punto": 0,
+ "diferencias_stock": 0,
+ "diferencias_totales": 0,
+ "ultimo_pedido": "2026-11-29 14:40:28+00"
+}
+
+## Instancia original
+host: tecno-postgres
+{
+ "sucursales": 5,
+ "productos": 203,
+ "usuarios": 55,
+ "inventarios": 1015,
+ "pedidos": 103,
+ "lineas": 203,
+ "movimientos": 1154,
+ "pedidos_posteriores_al_punto": 3,
+ "diferencias_stock": 0,
+ "diferencias_totales": 0,
+ "ultimo_pedido": "2026-11-29 18:09:28.881184+00"
+}

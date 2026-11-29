@@ -1,0 +1,48 @@
+# 2026-11-29 11:22 aws sts get-caller-identity
+{
+    "UserId": "AIDA4I43TDX6XHOIGMYWR",
+    "Account": "843750514173",
+    "Arn": "arn:aws:iam::843750514173:user/prueba-demo"
+}
+
+# aws ecr describe-images --repository-name tecno-api
+[
+    {
+        "tags": null,
+        "sizeBytes": 97509689,
+        "pushed": "2026-11-29T11:21:38.484000-06:00",
+        "scan": null
+    },
+    {
+        "tags": null,
+        "sizeBytes": 1657,
+        "pushed": "2026-11-29T11:21:38.468000-06:00",
+        "scan": null
+    },
+    {
+        "tags": [
+            "4e6e79be6ffff00e8ec97c58854c46a5147eecff"
+        ],
+        "sizeBytes": 97509689,
+        "pushed": "2026-11-29T11:21:38.885000-06:00",
+        "scan": null
+    }
+]
+
+# aws budgets describe-budgets
+[
+    {
+        "name": "My Monthly Cost Budget",
+        "limit": {
+            "Amount": "20.0",
+            "Unit": "USD"
+        }
+    },
+    {
+        "name": "tecno-control-mensual-urielxdov-lab26",
+        "limit": {
+            "Amount": "50.0",
+            "Unit": "USD"
+        }
+    }
+]

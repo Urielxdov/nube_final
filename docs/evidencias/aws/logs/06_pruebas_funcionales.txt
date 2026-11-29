@@ -1,0 +1,31 @@
+# 2026-11-29 12:06 pruebas_aws.py contra https://d7041wlk8rw3g.cloudfront.net
+[OK] PR-06 login válido devuelve JWT bearer - HTTP 200
+[OK] PR-06 contraseña incorrecta devuelve 401 - HTTP 401
+[OK] PR-06 /auth/me con JWT válido - HTTP 200, rol=admin
+[OK] PR-06 /auth/me sin token devuelve 401 - HTTP 401
+[OK] PR-06 bloqueo tras 5 fallos (el intento válido se rechaza) - 5 fallos=[401, 401, 401, 401, 401], intento válido=HTTP 401
+[OK] PR-02 paginación: 200 productos y páginas disjuntas - total=200, pág1=10, pág2=10, intersección=0
+[OK] PR-02 filtro por categoría - categoría 'Accesorios': 34 productos
+[OK] PR-02 búsqueda por texto - 'Laptop': 7 resultados
+[OK] PR-02 cinco sucursales - 5 sucursales
+[OK] PR-07 cliente crea producto → 403 - HTTP 403
+[OK] PR-07 cliente lista usuarios → 403 - HTTP 403
+[OK] PR-07 cliente consulta el tablero → 403 - HTTP 403
+[OK] PR-07 almacenista ajusta otra sucursal → 403 - HTTP 403
+[OK] PR-07 crear producto sin sesión → 401 - HTTP 401
+[OK] PR-03 admin crea producto de prueba - HTTP 201
+[OK] PR-03 admin ajusta existencia +5 (auditada) - HTTP 200, existencia=5
+[OK] PR-03 pedido de 2 piezas: total en servidor y descuento de stock - HTTP 201, total=199.00, existencia=3 (esperado 3)
+[OK] PR-03 reintento con la misma clave no duplica - HTTP 200, existencia=3
+[OK] PR-03 pedido multirrenglón sin stock → 409 y rollback completo - HTTP 409, línea válida 41→41, existencia=3
+[OK] PR-07 cliente ve su pedido y otro cliente recibe 404 - propio=HTTP 200, ajeno=HTTP 404
+[OK] PR-08 dos pedidos simultáneos por la última pieza: un 201 y un 409 - respuestas=[201, 409], existencia final=0
+[OK] PR-09 carga del original a S3 con POST prefirmado y confirmación - S3 HTTP 204, confirmar HTTP 200
+[OK] PR-09 miniatura generada por Lambda y servida por CloudFront - HTTP 200, image/webp, 1104 bytes, 4 s tras la carga
+[OK] PR-09 archivo que no es imagen se rechaza - HTTP 422
+
+24 de 24 comprobaciones superadas.
+# PR-06 bloqueo (cuenta limpia cliente48@example.com)
+1) intento válido antes de fallar: 200
+2) cinco intentos con contraseña incorrecta: [401, 401, 401, 401, 401]
+3) intento con la contraseña CORRECTA tras los cinco fallos: 401 (esperado: rechazado por bloqueo temporal)

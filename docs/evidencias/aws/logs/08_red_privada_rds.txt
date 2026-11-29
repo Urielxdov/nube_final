@@ -1,0 +1,31 @@
+# PR-10 2026-11-29 12:08 RDS inaccesible desde Internet
+## 1. Configuración de la instancia
+{
+    "PubliclyAccessible": false,
+    "SubnetGroup": "tecno-datos",
+    "Subredes": [
+        "subnet-07be434607ddb6409",
+        "subnet-01987e4e1854f8b08"
+    ],
+    "SG": [
+        "sg-067132ba5574ecfef"
+    ]
+}
+## 2. Reglas de entrada del grupo de seguridad de la base (sg-067132ba5574ecfef)
+[
+    {
+        "Puerto": 5432,
+        "Protocolo": "tcp",
+        "OrigenGrupo": "sg-0d7b2db8148712323",
+        "OrigenCIDR": null
+    }
+]
+## 3. Ruta de las subredes de datos (no debe existir ruta 0.0.0.0/0)
+subred subnet-07be434607ddb6409:
+[{"Destino":"10.0.0.0/16","Hacia":"local"}]
+subred subnet-01987e4e1854f8b08:
+[{"Destino":"10.0.0.0/16","Hacia":"local"}]
+## 4. Resolución DNS y conexión TCP desde un equipo en Internet (este equipo)
+host: tecno-postgres.cmduww8ekpgp.us-east-1.rds.amazonaws.com
+IP resuelta: 10.0.21.224
+TcpTestSucceeded (5432): False

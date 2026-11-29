@@ -16,11 +16,19 @@ Verificación local del **29 de noviembre de 2026**. El prototipo arrancó con D
 - Terraform validó bootstrap, laboratorio y producción mediante un proveedor simulado. Las pruebas de reescritura de CloudFront ejecutaron el código de sus funciones localmente.
 - La falla controlada se realizó sobre la API de Compose. La continuidad con ECS y dos tareas requiere un ensayo en AWS. El incidente de campaña es un ejercicio de análisis.
 
+## Verificado en AWS (29 de noviembre de 2026)
+
+- Terraform desplegó el perfil de laboratorio en `us-east-1`. Alembic y la semilla corrieron como tareas Fargate.
+- PR-01 a PR-12 se ejecutaron contra la aplicación real. PR-04 se corrió a escala reducida: 50 usuarios durante 120 s, 5 251 solicitudes, cero fallas y p95 del catálogo de 130 ms. No se alcanzó el escenario de 200 usuarios durante 10 minutos.
+- Se detuvo una tarea ECS y el servicio respondió siempre 200 mientras la reemplazaba. La restauración PITR de RDS se comparó contra la base original. Una prueba roja deliberada en GitHub Actions detuvo el flujo y omitió el despliegue (PR-12).
+- Terminada la evidencia, el laboratorio se destruyó (93 recursos) y se verificó que la cuenta quedó sin recursos del proyecto, salvo el snapshot final de RDS.
+- Los resultados, capturas y desviaciones están en [Evidencias en AWS](evidencias/aws/README.md). La cuenta tiene plan gratuito de AWS, por lo que el laboratorio usa 1 día de retención de respaldos.
+
 ## Pendientes de cuenta AWS y GitHub
 
-- Validar permisos de Learner Lab, costos regionales, secretos, redes y roles. Ejecutar el bootstrap y verificar los recursos y la conectividad en una sesión autorizada.
-- Capturar CloudWatch, SNS, ECR, ECS, ALB, RDS, S3, CloudFront y la invocación real de Lambda. Ensayar reemplazo de una tarea, recuperación PITR y acceso de red con permiso.
-- Configurar el repositorio y el entorno protegido de GitHub, ejecutar CI y demostrar con PR-12 que un fallo bloquea despliegue. Los tiempos de despliegue en AWS, disponibilidad mensual, RPO y RTO quedan por medir.
-- Completar una estimación actual en la región elegida y el paquete de evidencias de la entrega académica.
+- Configurar el entorno protegido `aws-deploy` y probar un despliegue real desde GitHub. PR-12 ya se demostró: el run con fallo controlado detuvo el flujo y omitió `deploy`.
+- Medir disponibilidad mensual, RPO y RTO. PITR funcionó, pero no se cronometró. Provocar una alarma para ver llegar el correo de SNS.
+- Contrastar la estimación de costos con el gasto observado, que Cost Explorer tarda hasta 24 horas en reflejar. Repetir la validación en el Learner Lab o la cuenta de la entrega, si son distintos.
+- Ejecutar la carga completa de 200 usuarios durante 10 minutos si se requiere. El laboratorio ya se destruyó y habría que volver a desplegarlo.
 
 Las decisiones técnicas y las diferencias con el expediente están en [decisiones](decisiones.md).

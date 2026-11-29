@@ -1,0 +1,7 @@
+# 2026-11-29 11:45 python scripts/smoke.py --url https://d7041wlk8rw3g.cloudfront.net
+SPA, ruta profunda, health y catálogo operativos. Productos: 200, sucursales: 5.
+
+# PR-01: HTTP en CloudFront debe redirigir a HTTPS
+http://d7041wlk8rw3g.cloudfront.net -> 301 https://d7041wlk8rw3g.cloudfront.net/
+# Acceso directo al ALB sin la cabecera de origen (debe ser rechazado)
+ALB directo /api/health -> 000

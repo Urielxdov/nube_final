@@ -1,0 +1,23 @@
+# 2026-11-29 12:49 Limpieza del laboratorio y verificación posterior
+## terraform destroy
+Apply complete! Resources: 0 added, 0 changed, 93 destroyed.
+## Recursos creados fuera de Terraform (borrados): tarea tecno-migracion dada de baja, secreto tecno/jwt-lab eliminado sin recuperación, imágenes de ECR y versiones de S3 vaciadas antes del destroy
+## Verificación en la cuenta (vacío = no existe)
+VPCs del proyecto:        
+NAT Gateways activos:     
+IPs elásticas:            
+Balanceadores:            
+Clústeres ECS:            
+Instancias RDS:           
+Buckets tecno-*:          
+Funciones Lambda:         
+Distribuciones CloudFront: None
+Repositorios ECR:         
+Secretos (activos):       
+Alarmas CloudWatch:       
+Temas SNS:                
+Roles IAM tecno-*:        
+Presupuestos:             My Monthly Cost Budget
+## Lo que SÍ permanece (a propósito o por diseño)
+Snapshots RDS (manuales/finales): rds:tecno-postgres-2026-11-29-17-35	tecno-final-urielxdov-lab26
+Usuario IAM de trabajo:           prueba-demo
