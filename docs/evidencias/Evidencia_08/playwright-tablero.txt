@@ -1,0 +1,7 @@
+Running 1 test using 1 worker
+
+(node:16464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › tests\e2e\store.spec.ts:71:1 › admin carga un original, obtiene miniatura y consulta tablero
+  1 passed (3.1s)

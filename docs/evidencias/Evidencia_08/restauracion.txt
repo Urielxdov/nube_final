@@ -1,0 +1,4 @@
+sucursales | productos | usuarios | inventarios | pedidos | lineas | movimientos | diferencias_stock | diferencias_totales
+------------+-----------+----------+-------------+---------+--------+-------------+-------------------+---------------------
+          5 |       200 |       57 |        1000 |     102 |    202 |        1151 |                 0 |                   0
+(1 row)

@@ -1,0 +1,2 @@
+{"evento": "pedido_confirmado", "request_id": "4c3fe59f-a3c8-4e12-bda6-37511e52195b", "metodo": "POST", "ruta": "/pedidos", "estado": 201, "duracion_ms": 23.75, "usuario_id": 57}
+{"evento": "imagen_asociada", "request_id": "c6248d2b-afa9-41ac-8a56-fbd5af75c112", "metodo": "POST", "ruta": "/productos/{product_id}/imagen/confirmar", "estado": 200, "duracion_ms": 143.17, "usuario_id": 1}

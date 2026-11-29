@@ -1,0 +1,5 @@
+Antes de la falla: HTTP 200.
+ Container tecnosoluciones-api-1 Stopping
+ Container tecnosoluciones-api-1 Stopped
+Durante la falla: HTTP 502 desde el proxy.
+Después de reanudar: HTTP 200. Tiempo de ejercicio: 5,0 s.
